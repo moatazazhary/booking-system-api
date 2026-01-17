@@ -118,7 +118,8 @@ Create a `.env` file based on `.env.example`:
 ```env
 PORT=3000
 DATABASE_URL=postgresql://user:password@localhost:5432/booking_db
-JWT_SECRET=your_jwt_secret
+ACCESS_TOKEN_SECRET=your_secret
+REFRESH_TOKEN_SECRET=your_secret
 ````
 
 ---
