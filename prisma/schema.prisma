@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id @unique @default(uuid())
+  name String
+  email String @unique
+  password String
+  role Role @default(USER)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDeleted Boolean @default(false)
+  passwordVersion Int @default(1)
+  services StaffService[]
+  wrokingHours WrokingHours[]
+  staffTimeoff StaffTimeoff[]
+  bookingCancellations BookingCancellation[]
+  bookings Booking[]
+  staffBookings Booking[] @relation("staffbooking")
+}
+
+enum Role{
+  ADMIN
+  STAFF
+  USER
+}
+
+model Service {
+  id String @id @unique @default(uuid())
+  name String 
+  description String
+  durationMinutes Int
+  price Decimal
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDeleted Boolean @default(false)
+
+  staffs StaffService[]
+  bookings Booking[]
+}
+
+model StaffService{
+  staffId String
+  serviceId String
+  staff User @relation(fields: [staffId],references: [id])
+  service Service @relation(fields: [serviceId],references: [id])
+  isDeleted Boolean @default(false)
+
+  @@id([staffId,serviceId])
+}
+
+model WrokingHours{
+  id String @id @unique @default(uuid())
+  staffId String
+  dayOfWeek Int @unique  // 0 - 6 .... 0 is sat
+  startTime String
+  endTime String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDeleted Boolean @default(false)
+
+
+  staff User @relation(fields: [staffId],references: [id])
+}
+
+model StaffTimeoff{
+  id  String @id @unique @default(uuid())
+  staffId String
+  date DateTime
+  reason String
+  isDeleted Boolean @default(false)
+
+  staff User @relation(fields: [staffId],references: [id])
+}
+
+
+model Booking{
+  id String @id @unique @default(uuid())
+  userId String
+  staffId String
+  serviceId String
+  bookingDate DateTime
+  startTime String
+  endTime String
+  status Status @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDeleted Boolean @default(false)
+
+  user User @relation(fields: [userId],references: [id])
+  staff User @relation("staffbooking",fields: [staffId],references: [id])
+  service Service @relation(fields: [serviceId],references: [id])
+
+  BookingCancellation BookingCancellation?
+  reviews Review[]
+
+}
+
+enum Status{
+  PENDING
+  COMFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model BookingCancellation{
+  id String @id @unique @default(uuid())
+  bookingId String @unique
+  cancelById String
+  reason String
+  createdAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId],references: [id])
+  user User @relation(fields: [cancelById],references: [id])
+}
+
+model Review {
+  id String @id @unique @default(uuid())
+  bookingId String
+  rating Int // 1 - 5
+  comment String
+  createdAt DateTime @default(now())
+  isDeleted Boolean @default(false)
+
+  booking Booking @relation(fields: [bookingId],references: [id])
+}
+
+// model RefreshToken{
+//   id String @id @unique @default(uuid())
+//   userId String
+//   token String
+//   expiresAt DateTime
+//   createdAt DateTime @default(now())
+// }
